@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyVideo — demo</title>
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; background:#0f0f0f; color:#fff; }
+    header { padding:12px 20px; background:#181818; display:flex; align-items:center; gap:16px; }
+    header h1 { font-size:20px; margin:0; }
+    header input { flex:1; padding:8px; border-radius:6px; border:none; }
+    main { display:grid; grid-template-columns: 2fr 1fr; gap:16px; padding:16px; }
+    .player { background:#000; border-radius:12px; overflow:hidden; }
+    .list { display:flex; flex-direction:column; gap:12px; }
+    .card { background:#181818; border-radius:10px; padding:10px; cursor:pointer; }
+    .card:hover { background:#222; }
+    .card img { width:100%; border-radius:8px; }
+    .card h3 { font-size:14px; margin:8px 0 0; }
+    .license { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; }
+    .license .box { background:#181818; padding:20px; border-radius:12px; max-width:520px; }
+    .license button { margin-top:12px; padding:8px 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MyVideo</h1>
+    <input id="urlInput" placeholder="Вставь ссылку на YouTube видео" />
+    <button onclick="loadVideo()">Загрузить</button>
+  </header>  <main>
+    <div class="player">
+      <iframe id="player" width="100%" height="420" src="" frameborder="0" allowfullscreen></iframe>
+    </div>
+    <div class="list" id="list"></div>
+  </main>  <div class="license" id="license">
+    <div class="box">
+      <h2>Лицензионное соглашение</h2>
+      <p>Видео воспроизводятся через официальный YouTube плеер. Контент принадлежит его правообладателям.</p>
+      <button onclick="acceptLicense()">Принять</button>
+    </div>
+  </div>  <script>
+    let accepted = false;
+
+    function extractId(url) {
+      const match = url.match(/(v=|youtu.be\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[2] : null;
+    }
+
+    function loadVideo() {
+      if (!accepted) {
+        document.getElementById('license').style.display = 'flex';
+        return;
+      }
+      const url = document.getElementById('urlInput').value;
+      const id = extractId(url);
+      if (!id) return alert('Неверная ссылка');
+      document.getElementById('player').src = `https://www.youtube.com/embed/${id}`;
+      addCard(id);
+    }
+
+    function addCard(id) {
+      const list = document.getElementById('list');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" />
+        <h3>YouTube video ${id}</h3>
+      `;
+      card.onclick = () => {
+        document.getElementById('player').src = `https://www.youtube.com/embed/${id}`;
+      };
+      list.prepend(card);
+    }
+
+    function acceptLicense() {
+      accepted = true;
+      document.getElementById('license').style.display = 'none';
+      loadVideo();
+    }
+  </script></body>
+</html>
